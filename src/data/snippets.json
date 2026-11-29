@@ -1,5 +1,23 @@
 [
   {
+    "id": 151,
+    "file": "Ballade No. 1 in G Minor 552hrs (Measures 0-25).m4a",
+    "piece": "ballade-1",
+    "hours": 552,
+    "date": "2026-11-29",
+    "note": "Measures 0-25",
+    "type": "audio"
+  },
+  {
+    "id": 149,
+    "file": "Un reve 552hrs.m4a",
+    "piece": "un-reve",
+    "hours": 552,
+    "date": "2026-11-29",
+    "note": "",
+    "type": "audio"
+  },
+  {
     "id": 147,
     "file": "Un reve 548hrs.m4a",
     "piece": "un-reve",
