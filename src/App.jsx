@@ -240,11 +240,12 @@ export default function App() {
 
           {highlightsOpen && (
             <div className="grid">
-              {HIGHLIGHTED.map((s) => (
+              {HIGHLIGHTED.map((s, i) => (
                 <Card
                   key={s.id}
                   snippet={s}
                   from="highlights"
+                  top={i === 0}
                   onPiece={andShow(() => setPieceId(s.piece.id))}
                   onComposer={andShow(() => setComposers((p) => toggle(p, s.piece.composer)))}
                   onEra={andShow(() => setEras((p) => toggle(p, s.piece.era)))}
@@ -409,7 +410,7 @@ export default function App() {
   )
 }
 
-function Card({ snippet, from = 'list', onPiece, onComposer, onEra }) {
+function Card({ snippet, from = 'list', top = false, onPiece, onComposer, onEra }) {
   const { piece, note, hours, type, src, file } = snippet
   const Player = type === 'video' ? 'video' : 'audio'
   const played = useRef(false)
@@ -423,7 +424,7 @@ function Card({ snippet, from = 'list', onPiece, onComposer, onEra }) {
   }
 
   return (
-    <article className="card">
+    <article className={top ? 'card top' : 'card'}>
       <button className="card-title" onClick={onPiece} title={`Show only ${piece.title}`}>
         {piece.title}
       </button>

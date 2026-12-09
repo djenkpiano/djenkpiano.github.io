@@ -335,6 +335,23 @@ button {
   border-color: rgba(227, 183, 120, 0.16);
 }
 
+/* The first highlight — the one to listen to if you only listen to one. */
+.highlights .card.top {
+  border-color: var(--accent-line);
+  background: linear-gradient(180deg, rgba(227, 183, 120, 0.09), rgba(227, 183, 120, 0.03));
+  box-shadow:
+    0 0 0 1px rgba(227, 183, 120, 0.08),
+    0 0 22px -4px rgba(227, 183, 120, 0.3);
+}
+
+.highlights .card.top:hover {
+  border-color: rgba(227, 183, 120, 0.6);
+}
+
+.highlights .card.top .card-title {
+  color: var(--accent);
+}
+
 .group-head {
   display: flex;
   align-items: center;
