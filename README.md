@@ -60,6 +60,12 @@ If a file name matches nothing, it is **not** dropped: the build prints a warnin
 naming the file, and the recording appears on the site under "Unmatched" until you
 add a piece or an alias for it.
 
+## Highlights
+
+The Highlights section at the top of the page lists the file names in
+`src/data/highlights.mjs`, in that order. To change it, edit that list — use the
+exact file name from `public/piano`.
+
 ## Editing a single entry
 
 `src/data/snippets.json` is generated, but the `id`, `date` and `note` of an entry

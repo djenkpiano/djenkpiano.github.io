@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import snippets from './data/snippets.json'
 import { PIECES_BY_ID } from './data/pieces.mjs'
+import { HIGHLIGHTS } from './data/highlights.mjs'
 
 /* The whole page is driven by src/data/snippets.json, which `npm run snippets`
    regenerates from the files in public/piano. Nothing here needs touching when
@@ -68,6 +69,14 @@ function tally(values) {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 }
 
+const BY_FILE = new Map(ALL.map((s) => [s.file, s]))
+const HIGHLIGHTED = HIGHLIGHTS.map((file) => BY_FILE.get(file)).filter(Boolean)
+if (import.meta.env.DEV) {
+  for (const file of HIGHLIGHTS) {
+    if (!BY_FILE.has(file)) console.warn(`highlights.mjs: no recording named "${file}"`)
+  }
+}
+
 const COMPOSERS = tally(ALL.map((s) => s.piece.composer))
 const PIECE_OPTIONS = [
   ...ALL.reduce((map, s) => {
@@ -112,6 +121,8 @@ export default function App() {
   const [pieceId, setPieceId] = useState('')
   const [sort, setSort] = useState('new')
   const [open, setOpen] = useState({})
+  const [highlightsOpen, setHighlightsOpen] = useState(true)
+  const highlightsRef = useRef(null)
 
   const filtering = Boolean(query.trim() || composers.length || eras.length || pieceId)
 
@@ -164,6 +175,14 @@ export default function App() {
     setPieceId('')
   }
 
+  // A tag clicked in Highlights filters the list below it, so bring that list
+  // into view — otherwise the click looks like it did nothing.
+  const andShow = (fn) => () => {
+    fn()
+    const el = highlightsRef.current
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().bottom + window.scrollY, behavior: 'smooth' })
+  }
+
   const activePiece = PIECE_OPTIONS.find((p) => p.id === pieceId)
 
   return (
@@ -205,6 +224,36 @@ export default function App() {
           </p>
         )}
       </header>
+
+      {HIGHLIGHTED.length > 0 && (
+        <section className="group highlights" ref={highlightsRef} aria-label="Highlights">
+          <button
+            className="group-head"
+            aria-expanded={highlightsOpen}
+            onClick={() => setHighlightsOpen((v) => !v)}
+          >
+            <Caret />
+            Highlights
+            <span className="rule" />
+            <span className="n">{HIGHLIGHTED.length}</span>
+          </button>
+
+          {highlightsOpen && (
+            <div className="grid">
+              {HIGHLIGHTED.map((s) => (
+                <Card
+                  key={s.id}
+                  snippet={s}
+                  from="highlights"
+                  onPiece={andShow(() => setPieceId(s.piece.id))}
+                  onComposer={andShow(() => setComposers((p) => toggle(p, s.piece.composer)))}
+                  onEra={andShow(() => setEras((p) => toggle(p, s.piece.era)))}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <div className="toolbar">
         <div className="controls">
@@ -360,11 +409,11 @@ export default function App() {
   )
 }
 
-function Card({ snippet, onPiece, onComposer, onEra }) {
+function Card({ snippet, from = 'list', onPiece, onComposer, onEra }) {
   const { piece, note, hours, type, src, file } = snippet
   const Player = type === 'video' ? 'video' : 'audio'
   const played = useRef(false)
-  const event = { piece: piece.title, composer: piece.composer, hours, file }
+  const event = { piece: piece.title, composer: piece.composer, hours, file, from }
 
   // One "Play" per recording per visit, so pause/resume doesn't inflate it.
   const onPlay = () => {

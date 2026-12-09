@@ -322,6 +322,19 @@ button {
   margin-top: 30px;
 }
 
+/* Pinned recordings above the toolbar (src/data/highlights.mjs). */
+.highlights {
+  margin-bottom: 34px;
+}
+
+.highlights > .group-head {
+  color: var(--accent);
+}
+
+.highlights .card {
+  border-color: rgba(227, 183, 120, 0.16);
+}
+
 .group-head {
   display: flex;
   align-items: center;
